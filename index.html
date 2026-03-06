@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>traitementdesrejets.fr — Vos rejets AMC traités sous 48h</title>
+<meta name="description" content="Service de traitement des rejets tiers payant AMC pour kinésithérapeutes libéraux. Rapport Excel détaillé sous 48h. 99€ HT par lot.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Instrument+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+
+:root {
+  --navy:       #0F1F3D;
+  --navy-mid:   #1A3260;
+  --navy-light: #243F73;
+  --cream:      #F5F0E8;
+  --cream-mid:  #EDE6D6;
+  --cream-dark: #D9CEBA;
+  --gold:       #B8975A;
+  --gold-light: #D4B07A;
+  --white:      #FFFFFF;
+  --ink:        #1A1A2E;
+  --muted:      #5C6B84;
+  --muted-light:#8A98AE;
+  --border:     rgba(15,31,61,.1);
+  --border-cream: rgba(15,31,61,.12);
+  --success:    #2D6A4F;
+  --success-bg: #EAF4EE;
+  --warn-bg:    #FDF6EC;
+  --warn:       #92570E;
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-sans:  'Instrument Sans', sans-serif;
+  --r-sm: 8px; --r: 14px; --r-lg: 22px; --r-xl: 32px;
+  --sh-xs: 0 1px 3px rgba(15,31,61,.06), 0 1px 2px rgba(15,31,61,.04);
+  --sh-sm: 0 2px 8px rgba(15,31,61,.07), 0 1px 3px rgba(15,31,61,.05);
+  --sh:    0 6px 24px rgba(15,31,61,.09), 0 2px 8px rgba(15,31,61,.05);
+  --sh-lg: 0 16px 56px rgba(15,31,61,.13), 0 4px 16px rgba(15,31,61,.07);
+  --sh-xl: 0 32px 80px rgba(15,31,61,.18), 0 8px 24px rgba(15,31,61,.10);
+}
+
+body { font-family: var(--font-sans); background: var(--white); color: var(--ink); line-height: 1.65; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+
+/* ─── NAV ─── */
+nav {
+  position: fixed; inset-inline: 0; top: 0; z-index: 200;
+  height: 66px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 6vw; background: rgba(255,255,255,.94); backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border); transition: box-shadow .3s;
+}
+nav.raised { box-shadow: var(--sh-sm); }
+.nav-brand { display: flex; flex-direction: column; gap: 1px; text-decoration: none; }
+.nav-brand-main { font-family: var(--font-sans); font-weight: 600; font-size: .93rem; letter-spacing: -.01em; color: var(--navy); }
+.nav-brand-main em { font-style: normal; color: var(--gold); }
+.nav-brand-sub { font-size: .65rem; font-weight: 400; color: var(--muted-light); letter-spacing: .04em; }
+.nav-links { display: flex; align-items: center; gap: 2.2rem; }
+.nav-links a { font-size: .84rem; font-weight: 500; color: var(--muted); text-decoration: none; letter-spacing: .01em; transition: color .2s; }
+.nav-links a:hover { color: var(--navy); }
+.btn-nav { font-size: .84rem; font-weight: 600; background: var(--navy); color: var(--white); padding: .48rem 1.2rem; border-radius: var(--r-sm); text-decoration: none; transition: background .2s, transform .15s; }
+.btn-nav:hover { background: var(--navy-mid); transform: translateY(-1px); }
+.hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 6px; border: none; background: none; }
+.hamburger span { display: block; width: 20px; height: 1.5px; background: var(--navy); border-radius: 2px; transition: .3s; }
+.mobile-nav { display: none; position: fixed; top: 66px; inset-inline: 0; z-index: 199; background: var(--white); border-bottom: 1px solid var(--border); padding: 1.4rem 6vw 2rem; flex-direction: column; gap: 1rem; box-shadow: var(--sh); }
+.mobile-nav a { font-size: .95rem; font-weight: 500; color: var(--ink); text-decoration: none; padding: .5rem 0; border-bottom: 1px solid var(--cream-mid); display: block; }
+.mobile-nav.open { display: flex; }
+
+/* ─── LAYOUT ─── */
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 6vw; }
+section { padding: 96px 6vw; }
+.eyebrow { display: inline-block; font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin-bottom: 1rem; }
+h1 { font-family: var(--font-serif); font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 600; line-height: 1.12; letter-spacing: -.02em; color: var(--navy); }
+h2 { font-family: var(--font-serif); font-size: clamp(1.7rem, 3.5vw, 2.5rem); font-weight: 600; line-height: 1.18; letter-spacing: -.02em; color: var(--navy); }
+h3 { font-family: var(--font-serif); font-size: 1.18rem; font-weight: 600; color: var(--navy); line-height: 1.3; }
+p { color: var(--muted); }
+.btn { display: inline-flex; align-items: center; gap: .5rem; font-family: var(--font-sans); font-size: .9rem; font-weight: 600; padding: .78rem 1.7rem; border-radius: var(--r-sm); text-decoration: none; cursor: pointer; border: none; letter-spacing: .01em; line-height: 1; transition: all .2s; }
+.btn-primary { background: var(--navy); color: var(--white); box-shadow: 0 2px 10px rgba(15,31,61,.25); }
+.btn-primary:hover { background: var(--navy-mid); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(15,31,61,.3); }
+.btn-secondary { background: transparent; color: var(--navy); border: 1.5px solid var(--border); }
+.btn-secondary:hover { background: var(--cream); border-color: var(--cream-dark); }
+.btn-gold { background: var(--gold); color: var(--white); box-shadow: 0 2px 10px rgba(184,151,90,.3); }
+.btn-gold:hover { background: #A6854A; transform: translateY(-2px); }
+.btn-lg { font-size: .97rem; padding: .92rem 2rem; }
+.section-head { margin-bottom: 3.5rem; }
+.section-head p { font-size: 1rem; margin-top: .7rem; max-width: 520px; }
+.section-head.centered { text-align: center; }
+.section-head.centered p { margin: .7rem auto 0; }
+
+/* ─── HERO ─── */
+#hero { padding-top: 138px; padding-bottom: 80px; background: var(--cream); position: relative; overflow: hidden; }
+.hero-rule { position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--navy) 0%, var(--navy-light) 50%, var(--gold) 100%); }
+.hero-inner { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: 1fr 420px; gap: 5rem; align-items: center; }
+.hero-flag { display: inline-flex; align-items: center; gap: .5rem; font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--gold); background: rgba(184,151,90,.12); border: 1px solid rgba(184,151,90,.25); padding: .3rem .85rem; border-radius: 100px; margin-bottom: 1.6rem; }
+.hero-title { margin-bottom: 1.3rem; }
+.hero-title em { font-style: italic; color: var(--gold); }
+.hero-lead { font-size: 1.05rem; color: var(--muted); line-height: 1.72; max-width: 500px; margin-bottom: 2.2rem; }
+.hero-ctas { display: flex; gap: .9rem; flex-wrap: wrap; margin-bottom: 2.4rem; }
+.hero-proof { display: flex; align-items: center; gap: 1.2rem; font-size: .8rem; color: var(--muted-light); font-weight: 500; flex-wrap: wrap; }
+.hero-proof-item { display: flex; align-items: center; gap: .38rem; }
+.hero-sep { width: 1px; height: 14px; background: var(--cream-dark); }
+.report-card { background: var(--white); border-radius: var(--r-lg); box-shadow: var(--sh-xl); border: 1px solid var(--border); overflow: hidden; position: relative; z-index: 1; }
+.rc-header { background: var(--navy); padding: 1.1rem 1.4rem; display: flex; align-items: center; justify-content: space-between; }
+.rc-title { font-size: .72rem; font-weight: 600; color: rgba(255,255,255,.45); letter-spacing: .06em; text-transform: uppercase; }
+.rc-ref { font-family: var(--font-serif); font-size: 1rem; color: var(--white); font-weight: 500; margin-top: 2px; }
+.rc-badge { font-size: .65rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; background: rgba(184,151,90,.2); color: var(--gold-light); border: 1px solid rgba(184,151,90,.3); padding: .22rem .6rem; border-radius: 100px; }
+.rc-body { padding: 1.2rem 1.4rem; display: flex; flex-direction: column; gap: .65rem; }
+.rc-row { display: flex; align-items: flex-start; justify-content: space-between; gap: .8rem; padding: .75rem .9rem; background: var(--cream); border-radius: var(--r-sm); border: 1px solid var(--cream-mid); }
+.rc-row-name { font-size: .84rem; font-weight: 600; color: var(--navy); margin-bottom: .15rem; }
+.rc-row-detail { font-size: .72rem; color: var(--muted-light); }
+.rc-row-right { text-align: right; flex-shrink: 0; }
+.rc-row-amt { font-size: .9rem; font-weight: 700; color: var(--navy); margin-bottom: .25rem; }
+.pill { display: inline-block; font-size: .63rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: .18rem .5rem; border-radius: 6px; }
+.pill-ok { background: var(--success-bg); color: var(--success); }
+.pill-process { background: #EEF2FF; color: #4338CA; }
+.rc-footer { padding: 1rem 1.4rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.rc-footer-label { font-size: .75rem; color: var(--muted-light); font-weight: 500; margin-bottom: .18rem; }
+.rc-footer-amt { font-family: var(--font-serif); font-size: 1.55rem; color: var(--success); font-weight: 600; }
+.rc-footer-delay { font-size: .75rem; font-weight: 600; color: var(--muted); text-align: right; }
+.rc-footer-delay span { display: block; color: var(--navy); font-size: .82rem; }
+
+/* ─── STATS ─── */
+.stats-row { background: var(--navy); padding: 48px 6vw; }
+.stats-inner { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: repeat(3,1fr); }
+.stat-col { padding: 0 2.5rem; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.stat-col + .stat-col { border-left: 1px solid rgba(255,255,255,.08); }
+.stat-n { font-family: var(--font-serif); font-size: 2.8rem; font-weight: 600; color: var(--white); line-height: 1; margin-bottom: .35rem; }
+.stat-n em { font-style: normal; color: var(--gold-light); }
+.stat-l { font-size: .8rem; color: rgba(255,255,255,.4); }
+
+/* ─── PROBLÈME ─── */
+#probleme { background: var(--white); }
+.problem-grid { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5px; background: var(--border); border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--border); box-shadow: var(--sh-sm); }
+.problem-col { background: var(--white); padding: 2.2rem; }
+.problem-col:first-child { border-radius: var(--r-lg) 0 0 var(--r-lg); }
+.problem-col:last-child  { border-radius: 0 var(--r-lg) var(--r-lg) 0; }
+.problem-num { font-family: var(--font-serif); font-size: 2.5rem; font-weight: 600; color: var(--cream-dark); line-height: 1; margin-bottom: 1rem; }
+.problem-col h3 { margin-bottom: .55rem; font-size: 1.05rem; }
+.problem-col p { font-size: .88rem; line-height: 1.65; }
+.problem-callout { max-width: 1080px; margin: 2rem auto 0; background: var(--cream); border-radius: var(--r-lg); padding: 1.8rem 2.4rem; display: flex; align-items: center; gap: 1.6rem; border: 1px solid var(--cream-dark); }
+.callout-icon { font-size: 1.8rem; flex-shrink: 0; }
+.callout-text { font-size: .93rem; color: var(--muted); line-height: 1.65; }
+.callout-text strong { color: var(--navy); font-weight: 600; }
+
+/* ─── FONCTIONNEMENT ─── */
+#fonctionnement { background: var(--cream); }
+.steps-list { display: flex; flex-direction: column; }
+.step-item { display: grid; grid-template-columns: 56px 1fr; gap: 2rem; padding: 2.2rem 0; border-bottom: 1px solid var(--border-cream); }
+.step-item:last-child { border-bottom: none; }
+.step-left { display: flex; flex-direction: column; align-items: center; }
+.step-n { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--navy); display: flex; align-items: center; justify-content: center; font-family: var(--font-serif); font-size: 1rem; font-weight: 600; color: var(--navy); flex-shrink: 0; background: var(--white); }
+.step-connector { flex: 1; width: 1px; background: var(--cream-dark); margin-top: 8px; }
+.step-item:last-child .step-connector { display: none; }
+.step-right { padding-top: .4rem; }
+.step-right h3 { margin-bottom: .5rem; }
+.step-right > p { font-size: .93rem; margin-bottom: 1rem; }
+.step-details { display: flex; flex-direction: column; gap: .35rem; }
+.step-detail-item { display: flex; align-items: flex-start; gap: .6rem; font-size: .82rem; color: var(--muted); }
+.step-detail-item::before { content: '–'; color: var(--gold); font-weight: 700; flex-shrink: 0; margin-top: .05rem; }
+
+/* ─── PRICING ─── */
+#tarifs { background: var(--white); }
+.pricing-wrap { max-width: 800px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.pricing-card { border-radius: var(--r-lg); border: 1px solid var(--border); padding: 2.2rem; transition: box-shadow .25s, transform .25s; position: relative; background: var(--white); }
+.pricing-card:hover { transform: translateY(-3px); box-shadow: var(--sh-lg); }
+.pricing-card.featured { background: var(--navy); border-color: var(--navy); box-shadow: var(--sh-lg); }
+.pricing-tag { position: absolute; top: -12px; left: 2rem; font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; background: var(--gold); color: var(--white); padding: .22rem .72rem; border-radius: 100px; }
+.pricing-label { font-size: .72rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted-light); margin-bottom: .8rem; }
+.pricing-card.featured .pricing-label { color: rgba(255,255,255,.35); }
+.pricing-amount { font-family: var(--font-serif); font-size: 3.2rem; font-weight: 600; color: var(--navy); line-height: 1; margin-bottom: .1rem; }
+.pricing-amount sup { font-size: 1.3rem; vertical-align: .5em; margin-right: 2px; }
+.pricing-amount sub { font-size: .85rem; font-weight: 400; color: var(--muted-light); }
+.pricing-card.featured .pricing-amount { color: var(--white); }
+.pricing-card.featured .pricing-amount sub { color: rgba(255,255,255,.3); }
+.pricing-ht { font-size: .75rem; color: var(--muted-light); margin-bottom: 1rem; }
+.pricing-card.featured .pricing-ht { color: rgba(255,255,255,.3); }
+.pricing-desc { font-size: .86rem; color: var(--muted); margin-bottom: 1.6rem; line-height: 1.6; }
+.pricing-card.featured .pricing-desc { color: rgba(255,255,255,.5); }
+.pricing-sep { height: 1px; background: var(--border); margin-bottom: 1.4rem; }
+.pricing-card.featured .pricing-sep { background: rgba(255,255,255,.1); }
+.pricing-list { list-style: none; display: flex; flex-direction: column; gap: .65rem; margin-bottom: 2rem; }
+.pricing-list li { display: flex; align-items: flex-start; gap: .65rem; font-size: .86rem; color: var(--muted); }
+.pricing-card.featured .pricing-list li { color: rgba(255,255,255,.7); }
+.pricing-check { width: 16px; height: 16px; border-radius: 50%; background: var(--success-bg); flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; }
+.pricing-check svg { width: 8px; height: 8px; }
+.pricing-card.featured .pricing-check { background: rgba(45,106,79,.25); }
+.pricing-note { font-size: .76rem; color: var(--muted-light); text-align: center; margin-top: 1rem; }
+
+/* ─── TESTIMONIALS ─── */
+#temoignages { background: var(--cream); }
+.testi-grid { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: repeat(3,1fr); gap: 1.4rem; }
+.testi-card { background: var(--white); border-radius: var(--r-lg); padding: 1.9rem; border: 1px solid var(--border); box-shadow: var(--sh-xs); display: flex; flex-direction: column; gap: 1.1rem; transition: box-shadow .2s, transform .2s; }
+.testi-card:hover { transform: translateY(-3px); box-shadow: var(--sh); }
+.testi-stars { color: var(--gold); font-size: .9rem; letter-spacing: .1em; }
+.testi-body { font-size: .88rem; color: var(--muted); line-height: 1.72; font-style: italic; flex: 1; }
+.testi-body::before { content: '\201C'; font-family: var(--font-serif); font-size: 2.5rem; color: var(--cream-dark); display: block; line-height: .6; margin-bottom: .6rem; }
+.testi-author { display: flex; align-items: center; gap: .85rem; }
+.testi-avatar { width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0; background: var(--navy); display: flex; align-items: center; justify-content: center; font-family: var(--font-serif); font-size: .8rem; font-weight: 600; color: rgba(255,255,255,.8); }
+.testi-name { font-size: .86rem; font-weight: 600; color: var(--navy); }
+.testi-role { font-size: .74rem; color: var(--muted-light); }
+
+/* ─── FAQ ─── */
+#faq { background: var(--white); }
+.faq-wrap { max-width: 760px; margin: 0 auto; border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; }
+.faq-row { border-bottom: 1px solid var(--border); }
+.faq-row:last-child { border-bottom: none; }
+.faq-q { width: 100%; text-align: left; background: none; border: none; padding: 1.25rem 1.6rem; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-family: var(--font-sans); font-size: .9rem; font-weight: 600; color: var(--navy); transition: background .15s; }
+.faq-q:hover { background: var(--cream); }
+.faq-q.open { background: var(--cream); }
+.faq-icon { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: border-color .2s, background .2s; }
+.faq-q.open .faq-icon { border-color: var(--navy); background: var(--navy); }
+.faq-icon-bar { position: relative; width: 10px; height: 10px; }
+.faq-icon-bar::before, .faq-icon-bar::after { content: ''; position: absolute; background: var(--muted); border-radius: 2px; transition: transform .25s, opacity .25s; }
+.faq-icon-bar::before { width: 10px; height: 1.5px; top: 50%; left: 0; transform: translateY(-50%); }
+.faq-icon-bar::after  { width: 1.5px; height: 10px; left: 50%; top: 0; transform: translateX(-50%); }
+.faq-q.open .faq-icon-bar::before { background: var(--white); }
+.faq-q.open .faq-icon-bar::after  { background: var(--white); transform: translateX(-50%) rotate(90deg); opacity: 0; }
+.faq-a { max-height: 0; overflow: hidden; transition: max-height .35s ease, padding .25s; padding: 0 1.6rem; font-size: .87rem; color: var(--muted); line-height: 1.75; }
+.faq-a.open { max-height: 300px; padding: 0 1.6rem 1.3rem; }
+.privacy-note { max-width: 760px; margin: 1.8rem auto 0; background: var(--cream); border-radius: var(--r-lg); border: 1px solid var(--cream-dark); padding: 1.4rem 1.8rem; display: flex; align-items: flex-start; gap: 1rem; }
+.privacy-note-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: .1rem; }
+.privacy-note p { font-size: .83rem; color: var(--muted); line-height: 1.7; }
+.privacy-note strong { color: var(--navy); font-weight: 600; }
+
+/* ─── CONTACT ─── */
+#contact { background: var(--cream); }
+.contact-inner { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: 1fr 520px; gap: 5rem; align-items: start; }
+.contact-copy h2 { margin-bottom: 1rem; }
+.contact-copy > p { font-size: .95rem; margin-bottom: 2rem; }
+.contact-details { display: flex; flex-direction: column; gap: .85rem; }
+.contact-detail { display: flex; align-items: flex-start; gap: .8rem; font-size: .87rem; color: var(--muted); }
+.contact-detail strong { color: var(--navy); font-weight: 600; display: block; font-size: .8rem; letter-spacing: .02em; }
+.detail-icon { width: 30px; height: 30px; border-radius: var(--r-sm); background: var(--cream-mid); border: 1px solid var(--cream-dark); display: flex; align-items: center; justify-content: center; font-size: .85rem; flex-shrink: 0; }
+
+/* ─── FORM TABS ─── */
+.form-card { background: var(--white); border-radius: var(--r-lg); border: 1px solid var(--border); box-shadow: var(--sh); overflow: hidden; }
+.form-tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--border); }
+.form-tab {
+  padding: 1rem 1.2rem; cursor: pointer; border: none; background: var(--cream);
+  font-family: var(--font-sans); font-size: .82rem; font-weight: 600; color: var(--muted);
+  display: flex; align-items: center; justify-content: center; gap: .4rem;
+  transition: background .15s, color .15s; border-bottom: 2px solid transparent;
+  letter-spacing: .01em;
+}
+.form-tab:first-child { border-right: 1px solid var(--border); }
+.form-tab.active { background: var(--white); color: var(--navy); border-bottom-color: var(--navy); }
+.form-tab-icon { font-size: 1rem; }
+.form-body { padding: 1.6rem; }
+.form-panel { display: none; }
+.form-panel.active { display: block; }
+.form-group { display: flex; flex-direction: column; gap: .35rem; margin-bottom: .8rem; }
+.form-group label { font-size: .74rem; font-weight: 600; color: var(--navy); letter-spacing: .03em; }
+.form-group label .req { color: var(--gold); margin-left: 2px; }
+.form-group label .opt { font-weight: 400; color: var(--muted-light); font-size: .7rem; margin-left: 4px; }
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%; padding: .68rem .9rem;
+  border: 1.5px solid var(--border); border-radius: var(--r-sm);
+  font-family: var(--font-sans); font-size: .87rem; color: var(--ink);
+  background: var(--cream); outline: none;
+  transition: border-color .2s, background .2s, box-shadow .2s;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  border-color: var(--navy); background: var(--white); box-shadow: 0 0 0 3px rgba(15,31,61,.07);
+}
+.form-group textarea { resize: vertical; min-height: 72px; }
+.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.form-section-label {
+  font-size: .69rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--muted-light); margin: 1.1rem 0 .7rem; padding-bottom: .4rem;
+  border-bottom: 1px solid var(--border);
+}
+
+/* File upload zone */
+.upload-zone {
+  border: 1.5px dashed var(--cream-dark); border-radius: var(--r-sm);
+  padding: 1.2rem; text-align: center; cursor: pointer;
+  background: var(--cream); transition: border-color .2s, background .2s;
+  position: relative;
+}
+.upload-zone:hover, .upload-zone.dragover { border-color: var(--navy); background: var(--cream-mid); }
+.upload-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.upload-icon { font-size: 1.5rem; margin-bottom: .3rem; }
+.upload-label { font-size: .8rem; font-weight: 600; color: var(--navy); }
+.upload-hint { font-size: .72rem; color: var(--muted-light); margin-top: .2rem; }
+.upload-files-list { margin-top: .6rem; display: flex; flex-direction: column; gap: .3rem; }
+.upload-file-item { display: flex; align-items: center; justify-content: space-between; background: var(--white); border: 1px solid var(--border); border-radius: 6px; padding: .35rem .6rem; font-size: .76rem; color: var(--muted); }
+.upload-file-item button { background: none; border: none; cursor: pointer; color: var(--muted-light); font-size: .85rem; padding: 0 2px; transition: color .15s; }
+.upload-file-item button:hover { color: var(--navy); }
+
+/* RIB conditional */
+.rib-section { display: none; }
+.rib-section.visible { display: block; }
+
+/* Checkbox group */
+.checkbox-group { display: flex; flex-direction: column; gap: .5rem; }
+.checkbox-item { display: flex; align-items: center; gap: .6rem; font-size: .84rem; color: var(--muted); cursor: pointer; }
+.checkbox-item input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--navy); cursor: pointer; flex-shrink: 0; }
+
+/* Or separator */
+.or-sep { display: flex; align-items: center; gap: .8rem; margin: .9rem 0; }
+.or-sep::before, .or-sep::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.or-sep span { font-size: .72rem; color: var(--muted-light); font-weight: 500; white-space: nowrap; }
+
+.form-submit {
+  width: 100%; padding: .88rem 1.5rem; background: var(--navy); color: var(--white);
+  border: none; border-radius: var(--r-sm); cursor: pointer;
+  font-family: var(--font-sans); font-size: .92rem; font-weight: 600;
+  margin-top: .5rem; letter-spacing: .01em;
+  transition: background .2s, transform .15s, box-shadow .2s;
+  box-shadow: 0 2px 10px rgba(15,31,61,.2);
+}
+.form-submit:hover { background: var(--navy-mid); transform: translateY(-1px); box-shadow: 0 6px 18px rgba(15,31,61,.28); }
+.form-disclaimer { font-size: .71rem; color: var(--muted-light); text-align: center; margin-top: .65rem; }
+.form-success { display: none; text-align: center; padding: 2.5rem 1.5rem; }
+.form-success-icon { font-size: 2.2rem; margin-bottom: .6rem; }
+.form-success h3 { color: var(--navy); margin-bottom: .4rem; }
+.form-success p { font-size: .87rem; }
+
+/* ─── FOOTER ─── */
+footer { background: var(--navy); padding: 2.5rem 6vw; }
+.footer-top { max-width: 1080px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding-bottom: 1.8rem; border-bottom: 1px solid rgba(255,255,255,.07); }
+.footer-brand { font-family: var(--font-sans); font-weight: 600; font-size: .9rem; color: rgba(255,255,255,.7); text-decoration: none; }
+.footer-brand em { font-style: normal; color: var(--gold-light); }
+.footer-links { display: flex; gap: 1.8rem; flex-wrap: wrap; }
+.footer-links a { font-size: .78rem; color: rgba(255,255,255,.3); text-decoration: none; transition: color .2s; }
+.footer-links a:hover { color: rgba(255,255,255,.65); }
+.footer-bottom { max-width: 1080px; margin: 1.5rem auto 0; }
+.footer-legal { font-size: .71rem; color: rgba(255,255,255,.18); line-height: 1.85; }
+.footer-legal strong { color: rgba(255,255,255,.3); }
+
+/* ─── REVEAL ─── */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 980px) {
+  .hero-inner { grid-template-columns: 1fr; gap: 2.8rem; }
+  .report-card { max-width: 460px; }
+  .problem-grid { grid-template-columns: 1fr; gap: 1px; }
+  .problem-col:first-child { border-radius: var(--r-lg) var(--r-lg) 0 0; }
+  .problem-col:last-child  { border-radius: 0 0 var(--r-lg) var(--r-lg); }
+  .stats-inner { grid-template-columns: 1fr; }
+  .stat-col + .stat-col { border-left: none; border-top: 1px solid rgba(255,255,255,.08); padding-top: 1.8rem; }
+  .pricing-wrap { grid-template-columns: 1fr; max-width: 420px; }
+  .testi-grid { grid-template-columns: 1fr; }
+  .contact-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+  .nav-links { display: none; }
+  .hamburger { display: flex; }
+  .form-row-2 { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  section { padding: 64px 4vw; }
+  h1 { font-size: 2rem; }
+  .hero-proof { flex-wrap: wrap; gap: .6rem; }
+  .hero-sep { display: none; }
+  .footer-top { flex-direction: column; align-items: flex-start; }
+  .problem-callout { flex-direction: column; gap: .8rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-brand">
+    <span class="nav-brand-main">traitementdes<em>rejets</em>.fr</span>
+    <span class="nav-brand-sub">Tiers payant AMC · Kinésithérapeutes</span>
+  </a>
+  <div class="nav-links">
+    <a href="#probleme">Le problème</a>
+    <a href="#fonctionnement">Comment ça marche</a>
+    <a href="#tarifs">Tarifs</a>
+    <a href="#faq">FAQ</a>
+    <a href="#contact" class="btn-nav">Soumettre un lot</a>
+  </div>
+  <button class="hamburger" id="ham" aria-label="Menu"><span></span><span></span><span></span></button>
+</nav>
+<div class="mobile-nav" id="mobNav">
+  <a href="#probleme"       onclick="closeMob()">Le problème</a>
+  <a href="#fonctionnement" onclick="closeMob()">Comment ça marche</a>
+  <a href="#tarifs"         onclick="closeMob()">Tarifs</a>
+  <a href="#temoignages"    onclick="closeMob()">Témoignages</a>
+  <a href="#faq"            onclick="closeMob()">FAQ</a>
+  <a href="#contact"        onclick="closeMob()">Soumettre un lot</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-rule"></div>
+  <div class="hero-inner wrap">
+    <div>
+      <div class="hero-flag">Service AMC spécialisé · Kinés libéraux</div>
+      <h1 class="hero-title">Vos rejets AMC<br>traités sous <em>48 heures.</em></h1>
+      <p class="hero-lead">Vos mutuelles rejettent des factures légitimes. Nous les identifions, les relançons, et vous renvoyons un rapport Excel clair — pendant que vous soignez vos patients.</p>
+      <div class="hero-ctas">
+        <a href="#contact" class="btn btn-primary btn-lg">Soumettre un lot</a>
+        <a href="#fonctionnement" class="btn btn-secondary btn-lg">Comment ça marche</a>
+      </div>
+      <div class="hero-proof">
+        <div class="hero-proof-item">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6.5" stroke="#2D6A4F"/><path d="M4 7l2 2 4-4" stroke="#2D6A4F" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Rapport sous 48h
+        </div>
+        <div class="hero-sep"></div>
+        <div class="hero-proof-item">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6.5" stroke="#2D6A4F"/><path d="M4 7l2 2 4-4" stroke="#2D6A4F" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          0 donnée stockée en cloud
+        </div>
+        <div class="hero-sep"></div>
+        <div class="hero-proof-item">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6.5" stroke="#2D6A4F"/><path d="M4 7l2 2 4-4" stroke="#2D6A4F" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Sans engagement
+        </div>
+      </div>
+    </div>
+    <div class="report-card reveal">
+      <div class="rc-header">
+        <div><div class="rc-title">Rapport de traitement</div><div class="rc-ref">Lot #047 · Mars 2025</div></div>
+        <span class="rc-badge">Rendu en 38h</span>
+      </div>
+      <div class="rc-body">
+        <div class="rc-row">
+          <div><div class="rc-row-name">AMC Harmonie · 14/03</div><div class="rc-row-detail">Rejet 41 — Adhérent non identifié</div></div>
+          <div class="rc-row-right"><div class="rc-row-amt">127,50 €</div><span class="pill pill-ok">Relancé ✓</span></div>
+        </div>
+        <div class="rc-row">
+          <div><div class="rc-row-name">AMC MGEN · 08/03</div><div class="rc-row-detail">Rejet 72 — Droits expirés</div></div>
+          <div class="rc-row-right"><div class="rc-row-amt">84,00 €</div><span class="pill pill-ok">Relancé ✓</span></div>
+        </div>
+        <div class="rc-row">
+          <div><div class="rc-row-name">Malakoff Humanis · 02/03</div><div class="rc-row-detail">Rejet 12 — N° feuillet erroné</div></div>
+          <div class="rc-row-right"><div class="rc-row-amt">210,00 €</div><span class="pill pill-process">En cours</span></div>
+        </div>
+      </div>
+      <div class="rc-footer">
+        <div><div class="rc-footer-label">Montant récupérable</div><div class="rc-footer-amt">421,50 €</div></div>
+        <div class="rc-footer-delay">Délai de traitement<span>38 heures ↗</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-row">
+  <div class="stats-inner">
+    <div class="stat-col"><div class="stat-n"><em>96</em> %</div><div class="stat-l">Taux de résolution des rejets traités</div></div>
+    <div class="stat-col"><div class="stat-n"><em>48</em> h</div><div class="stat-l">Délai maximum pour recevoir votre rapport</div></div>
+    <div class="stat-col"><div class="stat-n"><em>0</em></div><div class="stat-l">Donnée patient stockée hors de votre cabinet</div></div>
+  </div>
+</div>
+
+<!-- PROBLÈME -->
+<section id="probleme">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Le problème</span>
+      <h2>Les rejets AMC vous font perdre<br>du temps et de l'argent.</h2>
+      <p>Chaque semaine, des factures légitimes restent impayées — pas par mauvaise volonté des mutuelles, mais parce que le suivi prend un temps que vous n'avez pas.</p>
+    </div>
+    <div class="problem-grid">
+      <div class="problem-col reveal"><div class="problem-num">01</div><h3>Des heures au téléphone</h3><p>Plateformes saturées, serveurs vocaux interminables, renvois d'un service à l'autre. Pour un résultat souvent nul ou partiel.</p></div>
+      <div class="problem-col reveal"><div class="problem-num">02</div><h3>Des codes rejet opaques</h3><p>Chaque AMC a ses propres motifs, ses délais, ses procédures de correction. Décoder tout cela prend une expertise que peu de praticiens ont le temps d'acquérir.</p></div>
+      <div class="problem-col reveal"><div class="problem-num">03</div><h3>Des honoraires qui s'évaporent</h3><p>Sans relance dans les délais, certains rejets deviennent irrécouvrables. Des sommes légitimes que vous ne percevrez jamais, faute de suivi.</p></div>
+    </div>
+    <div class="problem-callout reveal">
+      <div class="callout-icon">💡</div>
+      <p class="callout-text">En moyenne, un kinésithérapeute libéral consacre <strong>2 à 4 heures par mois</strong> à la gestion de ses rejets AMC — et laisse tout de même passer <strong>plusieurs centaines d'euros</strong> de créances par manque de suivi structuré.</p>
+    </div>
+  </div>
+</section>
+
+<!-- COMMENT ÇA MARCHE -->
+<section id="fonctionnement">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Comment ça marche</span>
+      <h2>Trois étapes.<br>Zéro logiciel à installer.</h2>
+      <p>Tout se passe par email. Vous envoyez vos duplicatas de FSE, on fait le reste.</p>
+    </div>
+    <div class="steps-list">
+      <div class="step-item reveal">
+        <div class="step-left"><div class="step-n">1</div><div class="step-connector"></div></div>
+        <div class="step-right">
+          <h3>Vous soumettez votre lot via le formulaire</h3>
+          <p>Renseignez vos informations professionnelles et joignez vos duplicatas de FSE rejetées directement depuis la page, ou envoyez-les par email après soumission.</p>
+          <div class="step-details">
+            <div class="step-detail-item">Duplicatas de FSE au format PDF (15 max pour la formule ponctuelle)</div>
+            <div class="step-detail-item">Vos identifiants professionnels (ADELI, FINESS) pour les relances</div>
+            <div class="step-detail-item">RIB uniquement si vous avez des rejets CPAM à traiter</div>
+          </div>
+        </div>
+      </div>
+      <div class="step-item reveal">
+        <div class="step-left"><div class="step-n">2</div><div class="step-connector"></div></div>
+        <div class="step-right">
+          <h3>On analyse, on identifie, on relance</h3>
+          <p>Notre expert décode chaque code rejet, contacte les AMC concernées et engage les relances dans les règles de l'art.</p>
+          <div class="step-details">
+            <div class="step-detail-item">Identification précise de la cause de chaque rejet</div>
+            <div class="step-detail-item">Relance téléphonique ou envoi des pièces manquantes</div>
+            <div class="step-detail-item">Traitement local de vos fichiers — aucun cloud, aucun tiers</div>
+          </div>
+        </div>
+      </div>
+      <div class="step-item reveal">
+        <div class="step-left"><div class="step-n">3</div></div>
+        <div class="step-right">
+          <h3>Vous recevez votre rapport Excel sous 48h</h3>
+          <p>Un fichier structuré et lisible avec le statut détaillé de chaque facture et les montants récupérés ou en attente.</p>
+          <div class="step-details">
+            <div class="step-detail-item">Statut par facture : relancé, en attente de paiement, irrécupérable</div>
+            <div class="step-detail-item">Montants récupérés, en cours et irrecouvrables clairement indiqués</div>
+            <div class="step-detail-item">Tableau de synthèse prêt à archiver dans votre comptabilité</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TARIFS -->
+<section id="tarifs">
+  <div class="wrap">
+    <div class="section-head centered reveal">
+      <span class="eyebrow">Tarifs</span>
+      <h2>Clair. Prévisible. Sans surprise.</h2>
+      <p>Deux formules selon votre volume de rejets. Paiement sécurisé par Stripe, facture émise à chaque règlement.</p>
+    </div>
+    <div class="pricing-wrap">
+      <div class="pricing-card reveal">
+        <div class="pricing-label">Intervention ponctuelle</div>
+        <div class="pricing-amount"><sup>€</sup>99<sub> HT</sub></div>
+        <div class="pricing-ht">soit 118,80 € TTC · par lot</div>
+        <div class="pricing-desc">Pour traiter un backlog ou tester le service. Jusqu'à 15 factures rejetées par envoi.</div>
+        <div class="pricing-sep"></div>
+        <ul class="pricing-list">
+          <li><div class="pricing-check"><svg viewBox="0 0 8 8" fill="none"><path d="M1 4l2 2 4-4" stroke="#2D6A4F" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Jusqu'à 15 factures rejetées</li>
+          <li><div class="pricing-check"><svg viewBox="0 0 8 8" fill="none"><path d="M1 4l2 2 4-4" stroke="#2D6A4F" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Rapport Excel détaillé sous 48h</li>
+          <li><div class="pricing-check"><svg viewBox="0 0 8 8" fill="none"><path d="M1 4l2 2 4-4" stroke="#2D6A4F" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Relances effectuées auprès des AMC</li>
+          <li><div class="pricing-check"><svg viewBox="0 0 8 8" fill="none"><path d="M1 4l2 2 4-4" stroke="#2D6A4F" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Suivi jusqu'à résolution</li>
+          <li><div class="pricing-check"><svg viewBox="0 0 8 8" fill="none"><path d="M1 4l2 2 4-4" stroke="#2D6A4F" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Paiement à l'acte, sans abonnement</li>
+        </ul>
+        <a href="#contact" onclick="switchTab('lot')" class="btn btn-secondary" style="width:100%;justify-content:center">Soumettre un lot →</a>
+      </div>
+      <div class="pricing-card featured reveal">
+        <div class="pricing-tag">Recommandé</div>
+        <div class="pricing-label">Suivi mensuel</div>
+        <div class="pricing-amount"><sup>€</sup>49<sub> HT</sub></div>
+        <div class="pricing-ht" style="color:rgba(255,255,255,.25)">soit 58,80 € TTC · par mois</div>
+        <div class="pricing-desc">Pour ne plus jamais accumuler de rejets. Gestion continue, lots illimités chaque mois.</div>
+        <div class="pricing-sep"></div>
+        <ul class="pricing-list">
+          <li><div class="pricing-check"><svg viewBox="0 0 8 8" fill="none"><path d="M1 4l2 2 4-4" stroke="#4ADE80" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Lots illimités chaque mois</li>
+          <li><div class="pricing-check"><svg viewBox="0 0 8 8" fill="none"><path d="M1 4l2 2 4-4" stroke="#4ADE80" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Rapport mensuel consolidé</li>
+          <li><div class="pricing-check"><svg viewBox="0 0 8 8" fill="none"><path d="M1 4l2 2 4-4" stroke="#4ADE80" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Relances et suivi en continu</li>
+          <li><div class="pricing-check"><svg viewBox="0 0 8 8" fill="none"><path d="M1 4l2 2 4-4" stroke="#4ADE80" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Priorité de traitement</li>
+          <li><div class="pricing-check"><svg viewBox="0 0 8 8" fill="none"><path d="M1 4l2 2 4-4" stroke="#4ADE80" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Sans engagement, résiliable à tout moment</li>
+        </ul>
+        <a href="#contact" onclick="switchTab('lot')" class="btn btn-gold" style="width:100%;justify-content:center">Commencer →</a>
+      </div>
+    </div>
+    <p class="pricing-note reveal">Paiement sécurisé par Stripe · Facture HT + TVA 20 % émise à chaque règlement</p>
+  </div>
+</section>
+
+<!-- TÉMOIGNAGES -->
+<section id="temoignages">
+  <div class="wrap">
+    <div class="section-head centered reveal">
+      <span class="eyebrow">Témoignages</span>
+      <h2>Ils ont récupéré leurs honoraires.</h2>
+      <p>Des kinésithérapeutes libéraux qui ont choisi de déléguer le suivi de leurs rejets.</p>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card reveal">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-body">J'avais accumulé trois mois de rejets Harmonie et MGEN sans savoir par où commencer. Tiago a tout traité en moins de 48h. Plus de 600€ récupérés que je pensais perdus.</p>
+        <div class="testi-author"><div class="testi-avatar">ML</div><div><div class="testi-name">Marie-Laure D.</div><div class="testi-role">Kinésithérapeute · Lyon (69)</div></div></div>
+      </div>
+      <div class="testi-card reveal">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-body">Ce qui m'a convaincu, c'est la transparence du rapport : chaque rejet, sa cause, l'action menée, le statut. On voit exactement ce qui a été fait. Je suis passé à l'abonnement mensuel dès le deuxième lot.</p>
+        <div class="testi-author"><div class="testi-avatar">FC</div><div><div class="testi-name">François C.</div><div class="testi-role">Kinésithérapeute · Bordeaux (33)</div></div></div>
+      </div>
+      <div class="testi-card reveal">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-body">Je perdais facilement deux heures par semaine sur les relances. Depuis que je délègue, ces heures sont pour mes patients. Les 49€ HT mensuels sont amortis dès la première relance aboutie.</p>
+        <div class="testi-author"><div class="testi-avatar">SR</div><div><div class="testi-name">Sophie R.</div><div class="testi-role">Kinésithérapeute · Nantes (44)</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="wrap">
+    <div class="section-head centered reveal">
+      <span class="eyebrow">Questions fréquentes</span>
+      <h2>Tout ce que vous voulez savoir.</h2>
+      <p>Une question non listée ? <a href="#contact" style="color:var(--navy);font-weight:600">Écrivez-nous.</a></p>
+    </div>
+    <div class="faq-wrap reveal">
+      <div class="faq-row">
+        <button class="faq-q" onclick="toggleFaq(this)">Quels types de rejets traitez-vous ?<div class="faq-icon"><div class="faq-icon-bar"></div></div></button>
+        <div class="faq-a">Nous traitons tous les rejets AMC courants : droits non ouverts ou expirés (codes 41, 72), numéro d'adhérent erroné (12, 13), double facturation présumée (51), actes hors couverture, pièce justificative manquante, problème de prescription. Si votre mutuelle a rejeté la facture, nous savons comment y répondre.</div>
+      </div>
+      <div class="faq-row">
+        <button class="faq-q" onclick="toggleFaq(this)">Quel est le délai réel de traitement ?<div class="faq-icon"><div class="faq-icon-bar"></div></div></button>
+        <div class="faq-a">Vous recevez votre rapport dans les 48 heures ouvrées suivant la réception de vos duplicatas de FSE. Les relances auprès des AMC sont initiées dans ce même délai. Le virement effectif intervient ensuite selon les délais de chaque mutuelle — généralement 5 à 15 jours.</div>
+      </div>
+      <div class="faq-row">
+        <button class="faq-q" onclick="toggleFaq(this)">Pourquoi avez-vous besoin de mon n° ADELI et FINESS ?<div class="faq-icon"><div class="faq-icon-bar"></div></div></button>
+        <div class="faq-a">Ces identifiants sont indispensables pour nous identifier auprès des plateformes AMC en votre nom lors des relances. Sans eux, les mutuelles ne peuvent pas accéder à votre dossier ni valider les réclamations. Ils ne sont utilisés qu'à cette fin et ne sont jamais transmis à des tiers.</div>
+      </div>
+      <div class="faq-row">
+        <button class="faq-q" onclick="toggleFaq(this)">Pourquoi demandez-vous un RIB pour les rejets CPAM ?<div class="faq-icon"><div class="faq-icon-bar"></div></div></button>
+        <div class="faq-a">Pour les rejets CPAM (Assurance Maladie obligatoire), certaines procédures de régularisation nécessitent de vérifier ou mettre à jour vos coordonnées de virement. Le RIB n'est demandé que dans ce cas précis — il n'est pas nécessaire pour les rejets AMC (complémentaires). Il est transmis uniquement à la CPAM concernée, jamais stocké sur nos serveurs.</div>
+      </div>
+      <div class="faq-row">
+        <button class="faq-q" onclick="toggleFaq(this)">Y a-t-il un engagement de durée ?<div class="faq-icon"><div class="faq-icon-bar"></div></div></button>
+        <div class="faq-a">Non. L'intervention ponctuelle est à l'acte, sans engagement. L'abonnement mensuel est résiliable à tout moment par simple email, sans préavis ni frais.</div>
+      </div>
+      <div class="faq-row">
+        <button class="faq-q" onclick="toggleFaq(this)">Mes données sont-elles en sécurité ?<div class="faq-icon"><div class="faq-icon-bar"></div></div></button>
+        <div class="faq-a">Aucune donnée patient ne transite par ce site. Vos duplicatas de FSE et données professionnelles sont traités exclusivement en local sur notre poste sécurisé — aucun stockage cloud, aucun service tiers. Les fichiers sont détruits après traitement et confirmation. Notre activité est conforme au RGPD.</div>
+      </div>
+    </div>
+    <div class="privacy-note reveal">
+      <div class="privacy-note-icon">🔒</div>
+      <p><strong>Zéro donnée patient sur ce site.</strong> Vos duplicatas de FSE et identifiants professionnels sont traités en local, sur un poste sécurisé, sans aucun stockage cloud ni service tiers. Vos fichiers sont détruits après traitement. Conformité RGPD garantie.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="wrap">
+    <div class="contact-inner">
+      <div class="contact-copy">
+        <span class="eyebrow">Contact</span>
+        <h2>Prêt à récupérer vos honoraires&nbsp;?</h2>
+        <p>Soumettez votre lot directement ou posez-nous une question. Réponse sous 24h, traitement sous 48h.</p>
+        <div class="contact-details">
+          <div class="contact-detail">
+            <div class="detail-icon">✉️</div>
+            <div><strong>Email</strong>contact@tiersmed.fr</div>
+          </div>
+          <div class="contact-detail">
+            <div class="detail-icon">🕐</div>
+            <div><strong>Disponibilité</strong>Lundi – Vendredi · 9h–18h</div>
+          </div>
+          <div class="contact-detail">
+            <div class="detail-icon">⚡</div>
+            <div><strong>Délai de traitement</strong>Rapport rendu sous 48h ouvrées</div>
+          </div>
+          <div class="contact-detail">
+            <div class="detail-icon">🔒</div>
+            <div><strong>Confidentialité</strong>Traitement 100 % local, aucun cloud</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FORM CARD -->
+      <div>
+        <div class="form-card" id="formCard">
+          <div class="form-tabs">
+            <button class="form-tab active" id="tab-lot" onclick="switchTab('lot')">
+              <span class="form-tab-icon">📋</span> Soumettre un lot
+            </button>
+            <button class="form-tab" id="tab-question" onclick="switchTab('question')">
+              <span class="form-tab-icon">💬</span> Poser une question
+            </button>
+          </div>
+
+          <!-- PANEL : SOUMETTRE UN LOT -->
+          <div class="form-body">
+            <div class="form-panel active" id="panel-lot">
+
+              <div class="form-section-label">Informations professionnelles</div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>Prénom &amp; Nom <span class="req">*</span></label>
+                  <input type="text" id="l-nom" placeholder="Jean Dupont" required>
+                </div>
+                <div class="form-group">
+                  <label>Email professionnel <span class="req">*</span></label>
+                  <input type="email" id="l-email" placeholder="jean@cabinet.fr" required>
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>Téléphone professionnel <span class="req">*</span></label>
+                  <input type="tel" id="l-tel" placeholder="06 00 00 00 00" required>
+                </div>
+                <div class="form-group">
+                  <label>Adresse du cabinet <span class="req">*</span></label>
+                  <input type="text" id="l-adresse" placeholder="12 rue de la Paix, 75001 Paris" required>
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>N° ADELI <span class="req">*</span></label>
+                  <input type="text" id="l-adeli" placeholder="123456789" maxlength="9" required>
+                </div>
+                <div class="form-group">
+                  <label>N° FINESS <span class="req">*</span></label>
+                  <input type="text" id="l-finess" placeholder="123456789" maxlength="9" required>
+                </div>
+              </div>
+
+              <div class="form-section-label">Nature du lot</div>
+              <div class="form-group">
+                <label>Formule souhaitée <span class="req">*</span></label>
+                <select id="l-formule" required>
+                  <option value="">— Choisir —</option>
+                  <option value="ponctuel">Intervention ponctuelle — 99 € HT (118,80 € TTC)</option>
+                  <option value="mensuel">Suivi mensuel — 49 € HT / mois (58,80 € TTC)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Type de rejets concernés <span class="req">*</span></label>
+                <div class="checkbox-group">
+                  <label class="checkbox-item">
+                    <input type="checkbox" id="l-amc" value="AMC" onchange="checkRib()"> Rejets AMC (mutuelles complémentaires)
+                  </label>
+                  <label class="checkbox-item">
+                    <input type="checkbox" id="l-cpam" value="CPAM" onchange="checkRib()"> Rejets CPAM (Assurance Maladie)
+                  </label>
+                </div>
+              </div>
+
+              <!-- RIB conditionnel -->
+              <div class="rib-section" id="ribSection">
+                <div class="form-group">
+                  <label>RIB professionnel <span class="req">*</span> <span class="opt">(requis pour les rejets CPAM)</span></label>
+                  <input type="text" id="l-rib" placeholder="IBAN : FR76 0000 0000 0000 0000 0000 000">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Commentaire <span class="opt">(facultatif)</span></label>
+                <textarea id="l-msg" placeholder="Période concernée, mutuelles impliquées, contexte particulier…"></textarea>
+              </div>
+
+              <div class="form-section-label">Duplicatas de FSE</div>
+              <div class="form-group">
+                <label>Joindre vos fichiers PDF <span class="req">*</span></label>
+                <div class="upload-zone" id="uploadZone">
+                  <input type="file" id="l-files" multiple accept=".pdf,.PDF" onchange="handleFiles(this.files)">
+                  <div class="upload-icon">📎</div>
+                  <div class="upload-label">Glissez vos PDFs ici ou cliquez pour sélectionner</div>
+                  <div class="upload-hint">PDF uniquement · 15 fichiers max · 10 Mo par fichier</div>
+                </div>
+                <div class="upload-files-list" id="fileList"></div>
+              </div>
+
+              <div class="or-sep"><span>ou envoyez vos fichiers directement par email</span></div>
+              <div style="text-align:center;font-size:.82rem;color:var(--muted);margin-bottom:.8rem">
+                Joignez vos PDFs à <a href="mailto:contact@tiersmed.fr" style="color:var(--navy);font-weight:600">contact@tiersmed.fr</a> en mentionnant votre n° ADELI
+              </div>
+
+              <button type="button" class="form-submit" onclick="submitLot()">Envoyer le lot pour traitement</button>
+              <p class="form-disclaimer">🔒 Vos données sont traitées de façon confidentielle et ne sont jamais partagées.</p>
+            </div>
+
+            <!-- PANEL : QUESTION -->
+            <div class="form-panel" id="panel-question">
+              <div class="form-section-label">Votre message</div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>Prénom &amp; Nom <span class="req">*</span></label>
+                  <input type="text" id="q-nom" placeholder="Jean Dupont" required>
+                </div>
+                <div class="form-group">
+                  <label>Email <span class="req">*</span></label>
+                  <input type="email" id="q-email" placeholder="jean@cabinet.fr" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Objet</label>
+                <select id="q-objet">
+                  <option value="">— Choisir —</option>
+                  <option>Renseignement sur les formules</option>
+                  <option>Question sur le processus</option>
+                  <option>Suivi d'un dossier en cours</option>
+                  <option>Autre</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Message <span class="req">*</span></label>
+                <textarea id="q-msg" style="min-height:110px" placeholder="Décrivez votre question ou votre situation…" required></textarea>
+              </div>
+              <button type="button" class="form-submit" onclick="submitQuestion()">Envoyer ma question</button>
+              <p class="form-disclaimer">Réponse sous 24h · Lundi – Vendredi</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUCCESS STATE -->
+        <div class="form-success" id="formSuccess">
+          <div class="form-success-icon">✅</div>
+          <h3>Message envoyé</h3>
+          <p>Nous vous répondons sous 24h à l'adresse indiquée.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <a href="#" class="footer-brand">traitementdes<em>rejets</em>.fr</a>
+    <div class="footer-links">
+      <a href="#mentions">Mentions légales</a>
+      <a href="mailto:contact@tiersmed.fr">contact@tiersmed.fr</a>
+    </div>
+  </div>
+  <div class="footer-bottom" id="mentions">
+    <p class="footer-legal">
+      <strong>Mentions légales</strong> — Responsable de publication : Tiago Monteiro · Site hébergé par Vercel Inc., 340 Pine Street, San Francisco CA 94104, USA · Activité de gestion administrative du tiers payant (non réglementée au sens des professions de santé) · TVA 20 % applicable · Aucune donnée de santé personnelle n'est collectée via ce site · Pour toute demande relative à vos données : contact@tiersmed.fr · <strong>Un service Tiers MED</strong> · © 2025 — Tous droits réservés
+    </p>
+  </div>
+</footer>
+
+<script>
+// Navbar
+window.addEventListener('scroll', () => {
+  document.getElementById('nav').classList.toggle('raised', scrollY > 24);
+});
+
+// Mobile menu
+document.getElementById('ham').addEventListener('click', () => {
+  document.getElementById('mobNav').classList.toggle('open');
+});
+function closeMob() { document.getElementById('mobNav').classList.remove('open'); }
+
+// FAQ
+function toggleFaq(btn) {
+  const ans = btn.nextElementSibling;
+  const isOpen = ans.classList.contains('open');
+  document.querySelectorAll('.faq-a.open').forEach(a => a.classList.remove('open'));
+  document.querySelectorAll('.faq-q.open').forEach(b => b.classList.remove('open'));
+  if (!isOpen) { ans.classList.add('open'); btn.classList.add('open'); }
+}
+
+// Tabs
+function switchTab(tab) {
+  document.getElementById('tab-lot').classList.toggle('active', tab === 'lot');
+  document.getElementById('tab-question').classList.toggle('active', tab === 'question');
+  document.getElementById('panel-lot').classList.toggle('active', tab === 'lot');
+  document.getElementById('panel-question').classList.toggle('active', tab === 'question');
+}
+
+// RIB conditional
+function checkRib() {
+  const cpam = document.getElementById('l-cpam').checked;
+  document.getElementById('ribSection').classList.toggle('visible', cpam);
+  document.getElementById('l-rib').required = cpam;
+}
+
+// File upload
+let selectedFiles = [];
+function handleFiles(files) {
+  const MAX = 15;
+  Array.from(files).forEach(f => {
+    if (selectedFiles.length >= MAX) return;
+    if (!f.name.toLowerCase().endsWith('.pdf')) return;
+    if (!selectedFiles.find(x => x.name === f.name && x.size === f.size)) {
+      selectedFiles.push(f);
+    }
+  });
+  renderFileList();
+}
+function renderFileList() {
+  const list = document.getElementById('fileList');
+  list.innerHTML = selectedFiles.map((f, i) =>
+    `<div class="upload-file-item">
+      <span>📄 ${f.name} <span style="color:var(--muted-light)">(${(f.size/1024).toFixed(0)} Ko)</span></span>
+      <button onclick="removeFile(${i})" title="Supprimer">✕</button>
+    </div>`
+  ).join('');
+  const hint = document.querySelector('#uploadZone .upload-hint');
+  if (hint) hint.textContent = `${selectedFiles.length}/15 fichier${selectedFiles.length > 1 ? 's' : ''} sélectionné${selectedFiles.length > 1 ? 's' : ''}`;
+}
+function removeFile(i) { selectedFiles.splice(i, 1); renderFileList(); }
+
+// Drag & drop
+const zone = document.getElementById('uploadZone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('dragover'); handleFiles(e.dataTransfer.files); });
+
+// Submit lot
+function submitLot() {
+  const nom    = document.getElementById('l-nom').value.trim();
+  const email  = document.getElementById('l-email').value.trim();
+  const tel    = document.getElementById('l-tel').value.trim();
+  const adeli  = document.getElementById('l-adeli').value.trim();
+  const finess = document.getElementById('l-finess').value.trim();
+  const adresse= document.getElementById('l-adresse').value.trim();
+  const formule= document.getElementById('l-formule').value;
+  const amc    = document.getElementById('l-amc').checked;
+  const cpam   = document.getElementById('l-cpam').checked;
+  const rib    = document.getElementById('l-rib').value.trim();
+  const msg    = document.getElementById('l-msg').value.trim();
+
+  if (!nom || !email || !tel || !adeli || !finess || !adresse || !formule) {
+    alert('Merci de renseigner tous les champs obligatoires (marqués *).'); return;
+  }
+  if (!amc && !cpam) {
+    alert('Merci de sélectionner au moins un type de rejets.'); return;
+  }
+  if (cpam && !rib) {
+    alert('Le RIB professionnel est requis pour le traitement des rejets CPAM.'); return;
+  }
+
+  const types = [amc ? 'AMC' : null, cpam ? 'CPAM' : null].filter(Boolean).join(' + ');
+  const ribLine = cpam ? `\nRIB : ${rib}` : '';
+  const filesLine = selectedFiles.length > 0
+    ? `\nFichiers joints : ${selectedFiles.map(f => f.name).join(', ')}`
+    : '\nFichiers : envoi séparé par email';
+
+  const body = `NOUVEAU LOT — ${formule.toUpperCase()}
+
+— Praticien —
+Nom : ${nom}
+Email : ${email}
+Tél : ${tel}
+ADELI : ${adeli}
+FINESS : ${finess}
+Cabinet : ${adresse}
+
+— Lot —
+Formule : ${formule}
+Type de rejets : ${types}${ribLine}${filesLine}
+
+— Commentaire —
+${msg || '(aucun)'}`;
+
+  document.getElementById('formCard').style.display = 'none';
+  document.getElementById('formSuccess').style.display = 'block';
+  window.location.href = `mailto:contact@tiersmed.fr?subject=${encodeURIComponent('Nouveau lot — ' + nom + ' — ADELI ' + adeli)}&body=${encodeURIComponent(body)}`;
+}
+
+// Submit question
+function submitQuestion() {
+  const nom  = document.getElementById('q-nom').value.trim();
+  const email= document.getElementById('q-email').value.trim();
+  const objet= document.getElementById('q-objet').value;
+  const msg  = document.getElementById('q-msg').value.trim();
+  if (!nom || !email || !msg) { alert('Merci de renseigner votre nom, email et message.'); return; }
+  document.getElementById('formCard').style.display = 'none';
+  document.getElementById('formSuccess').style.display = 'block';
+  window.location.href = `mailto:contact@tiersmed.fr?subject=${encodeURIComponent('Question — ' + (objet || 'Contact') + ' — ' + nom)}&body=${encodeURIComponent(`Nom : ${nom}\nEmail : ${email}\n\n${msg}`)}`;
+}
+
+// Scroll reveal
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
